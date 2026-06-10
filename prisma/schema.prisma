@@ -1,0 +1,77 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider        = "prisma-client-js"
+}
+
+model User {
+  id              String           @id
+  email           String           @unique
+  name            String?
+  dreamCompany    String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  roadmaps        Roadmap[]
+  dailyChallenges DailyChallenge[]
+  companyPrep     CompanyPrep?
+}
+
+model Roadmap {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String?
+  description   String?
+  targetRole    String
+  targetCompany String?
+  skillLevel    String?
+  timeline      String?
+  prepFocus     String?
+  studyHours    Int?
+  progress      Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  steps         RoadmapStep[]
+}
+
+model RoadmapStep {
+  id          String   @id @default(cuid())
+  roadmapId   String
+  roadmap     Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  order       Int
+  techStack   String[]
+  resources   Json?
+  progress    Progress?
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  stepId      String   @unique
+  step        RoadmapStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING")
+  completedAt DateTime?
+}
+
+model DailyChallenge {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  isCompleted Boolean  @default(false)
+  date        DateTime @default(now())
+}
+
+model CompanyPrep {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName      String
+  selectionProcess Json
+  interviewQueries Json
+  gdTips           Json
+}

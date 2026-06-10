@@ -1,0 +1,50 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+model User {
+  id              String           @id // Matches Clerk's userId (e.g., user_2bX...)
+  email           String           @unique
+  name            String?
+  dreamCompany    String?
+  createdAt       DateTime         @default(now())
+  roadmaps        Roadmap[]
+  dailyChallenges DailyChallenge[]
+  companyPrep     CompanyPrep?
+}
+
+model Roadmap {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole  String
+  steps       Json     // Stores array of roadmap steps [{ id, title, description, techStack, status }]
+  progress    Int      @default(0) // Percentage 0-100
+  createdAt   DateTime @default(now())
+}
+
+model DailyChallenge {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  isCompleted Boolean  @default(false)
+  date        DateTime @default(now())
+}
+
+model CompanyPrep {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName      String
+  selectionProcess Json     // Array of rounds: ["Online Test", "Technical 1", "HR"]
+  interviewQueries Json     // Array of QA pairs: [{ question: "", answer: "" }]
+  gdTips           Json     // Array of GD preparation strings
+}

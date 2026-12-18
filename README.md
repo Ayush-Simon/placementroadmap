@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Placement Roadmap
 
-## Getting Started
+A study planner for students preparing for company placements. Choose a target company during onboarding, generate a preparation plan and come back to it from the dashboard.
 
-First, run the development server:
+## How a plan gets saved
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+[Onboarding](src/app/onboarding/) collects the student's goal. The [generation route](src/app/api/generate-roadmap/) uses Gemini to draft the plan. [Prisma](prisma/schema.prisma) connects users to saved roadmaps in Postgres. Clerk handles sign-in.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Use Node.js 22.12 or later and a separate Neon development database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Run `npm ci`.
+2. Set `DATABASE_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `GEMINI_API_KEY` in a private .env file.
+3. Run `npx prisma generate` and `npx prisma db push` against an empty development database.
+4. Run `npm run dev` and open http://localhost:3000.
 
-## Learn More
+Sign in with a test account, generate a roadmap and check that the plan is still available after refreshing the dashboard. Generation uses the configured Gemini account and may incur charges.
 
-To learn more about Next.js, take a look at the following resources:
+## Interface
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+![Placement Roadmap preview](Screenshot%202026-06-10%20at%202.17.29%E2%80%AFPM.png)
